@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party- & Hüpfburgenverleih Pro</title>
+    <!-- EmailJS SDK für echten E-Mail-Versand laden -->
+    <script type="text/javascript" src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #ffa502;
+            --dark: #2f3542;
+            --light: #f1f2f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        header h1 { margin: 0; font-size: 2.5rem; }
+        header p { margin: 10px 0 0; font-size: 1.2rem; }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+        .card.selected { border-color: var(--primary); background: #fff5f5; }
+
+        .card-img {
+            height: 150px;
+            background: #dfe4ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .card-body { padding: 20px; }
+        .card-body h3 { margin: 0 0 10px; }
+        .price { font-weight: bold; color: var(--primary); font-size: 1.2rem; }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .btn-select { background: var(--primary); }
+        .btn-select.active { background: #2ed573; }
+
+        .sidebar {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        .checkbox-group label, .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        .checkbox-group input, .radio-group input { width: auto; }
+
+        .total-box {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            border-left: 5px solid var(--primary);
+        }
+
+        .error-msg {
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🎈 Ihr Party- & Hüpfburgenverleih Enger Pro</h1>
+    <p>Live-Verfügbarkeit prüfen, Optionen wählen und direkt buchen!</p>
+</header>
+
+<div class="container">
+    <div>
+        <h2>1. Mietobjekte auswählen</h2>
+        <div class="grid">
+            <div class="card" id="item-1">
+                <div class="card-img">🏰</div>
+                <div class="card-body">
+                    <h3>Hüpfburg "Dschungel"</h3>
+                    <p>Größe: 6,5x6,5 Meter. Ideal für Kindergeburtstage.</p>
+                    <p class="price">150,- € / Tag</p>
+                    <button class="btn btn-select" id="btn-1" onclick="toggleItem(1, 150, 'Hüpfburg Dschungel')">Auswählen</button>
+                </div>
+            </div>
+
+            <div class="card" id="item-2">
+                <div class="card-img">🍿</div>
+                <div class="card-body">
+                    <h3>Popcornmaschine</h3>
+                    <p>Inklusive 50 Portionen Zutaten (Mais/Zucker).</p>
+                    <p class="price">55,- € / Tag</p>
+                    <button class="btn btn-select" id="btn-2" onclick="toggleItem(2, 49, 'Popcornmaschine')">Auswählen</button>
+                </div>
+            </div>
+
+            <div class="card" id="item-3">
+                <div class="card-img">🔊</div>
+                <div class="card-body">
+                    <h3>Soundsystem & Licht</h3>
+                    <p>Mobile Musikbox mit Akku und LED-Effekten.</p>
+                    <p class="price">35,- € / Tag</p>
+                    <button class="btn btn-select" id="btn-3" onclick="toggleItem(3, 35, 'Soundsystem')">Auswählen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h2>2. Buchungsdetails</h2>
+        <form id="rentalForm" onsubmit="sendAnfrage(event)">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" required placeholder="Ihr Name">
+            </div>
+            <div class="form-group">
+                <label for="email">E-Mail-Adresse:</label>
+                <input type="email" id="email" required placeholder="ihre@email.de">
+            </div>
+            <div class="form-group">
+                <label for="date">Mietdatum:</label>
+                <input type="date" id="date" required onchange="checkDateAndCalculate()">
+                <div class="error-msg" id="dateError">Dieses Datum ist leider bereits ausgebucht!</div>
+            </div>
+            <div class="form-group">
+                <label for="days">Mietdauer (Tage):</label>
+                <input type="number" id="days" value="1" min="1" required onchange="checkDateAndCalculate()">
+            </div>
+
+            <div class="form-group">
+                <label>Zusatzoptionen / Gebühren:</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="opt-cleaning" value="30" onchange="calculateTotal()"> 🧼 Endreinigung (+ 30 € pauschal)</label>
+                    <label><input type="checkbox" id="opt-delivery" value="45" onchange="calculateTotal()"> 🚚 Lieferung & Aufbauservice (Umkreis von Enger 50km) (+ 75 € pauschal)</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Zahlungsart:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="payment" value="Bar" checked> 💵 Bar bei Abholung / Lieferung</label>
+                    <label><input type="radio" name="payment" value="PayPal"> 💳 PayPal (loeschik@web.de)</label>
+                </div>
+            </div>
+
+            <div class="total-box">
+                Gesamtpreis: <span id="totalPrice">0</span> €
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">Verbindlich buchen 🚀</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // INITIALISIERUNG EMAILJS (service_zslg7ns)
+    (function() {
+        emailjs.init(QIiQdqRfwmq_LEuuG); 
+    })();
+
+    // Liste bereits besetzter/verbuchter Tage im Format YYYY-MM-DD
+    // Fügen Sie hier einfach Daten hinzu, um sie im Kalender zu sperren!
+    const bookedDates = [
+        "2026-06-27", 
+        "2026-06-28", 
+        "2026-07-04"
+    ];
+
+    let selectedItems = {};
+
+    // Kalender-Mindestdatum auf heute setzen
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date').min = today;
+
+    function toggleItem(id, price, name) {
+        const card = document.getElementById(`item-${id}`);
+        const btn = document.getElementById(`btn-${id}`);
+
+        if (selectedItems[id]) {
+            delete selectedItems[id];
+            card.classList.remove('selected');
+            btn.classList.remove('active');
+            btn.innerText = "Auswählen";
+        } else {
+            selectedItems[id] = { name: name, price: price };
+            card.classList.add('selected');
+            btn.classList.add('active');
+            btn.innerText = "Ausgewählt ✓";
+        }
+        checkDateAndCalculate();
+    }
+
+    function checkDateAndCalculate() {
+        const dateInput = document.getElementById('date').value;
+        const errorMsg = document.getElementById('dateError');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Prüfen, ob das ausgewählte Datum auf der Sperrliste steht
+        if (bookedDates.includes(dateInput)) {
+            errorMsg.style.display = "block";
+            submitBtn.disabled = true;
+            submitBtn.style.background = "#ccc";
+            submitBtn.style.cursor = "not-allowed";
+        } else {
+            errorMsg.style.display = "none";
+            submitBtn.disabled = false;
+            submitBtn.style.background = "var(--dark)";
+            submitBtn.style.cursor = "pointer";
